@@ -18,6 +18,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "dayjs": "^1.11.19",
     "express": "^5.1.0",
     "nodemon": "^3.1.11",
     "ts-node": "^10.9.2"

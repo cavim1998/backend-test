@@ -1,16 +1,1 @@
-{
-  "users": [
-    {
-      "id": 1,
-      "name": "budi"
-    },
-    {
-      "id": 2,
-      "name": "joko"
-    },
-    {
-      "id": 3,
-      "name": "siti"
-    }
-  ]
-}
+{"users":[{"id":1,"name":"budi"},{"id":2,"name":"joko"},{"id":3,"name":"siti"}],"expense":[{"id":1,"title":"Belanja Bulanan","nominal":100000,"type":"expense","category":"food","date":"2025-11-18"},{"id":2,"title":"Gaji Bulanan","nominal":600000,"type":"income","category":"salary","date":"2025-11-20"}]}
