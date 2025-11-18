@@ -1,4 +1,7 @@
 import { ApiError } from "../utils/apiError"
+import fs from 'fs'
+import path from 'path'
+import { User } from "../types/user"
 
 const users = [
   { id: 1, name: 'budi' },
@@ -6,8 +9,11 @@ const users = [
   { id: 3, name: 'siti' }
 ]
 
+const filePath = path.join(__dirname, '../../db.json')
+const rawData = fs.readFileSync(filePath).toString()
+
 export const getUsersServices = () => {
-  return users
+  return JSON.parse(rawData).users
 }
 
 export const getUserByIdServices = (id: number) => {
@@ -21,16 +27,20 @@ export const getUserByIdServices = (id: number) => {
 }
 
 export const createUserService = (body: { name: string }) => {
-  users.push({
-    id: users.length + 1,
+  const result = JSON.parse(rawData)
+
+  result.users.push({
+    id: result.users.length + 1,
     name: body.name
   })
+
+  fs.writeFileSync(filePath, JSON.stringify(result))
 
   return { message: 'create user success' }
 }
 
 export const updateUserService = (id: number, body: Partial<{ name: string }>) => {
-  const checkIndex = users.findIndex((user) => user.id === id)
+  const checkIndex = users.findIndex((user: User) => user.id === id)
 
   if (checkIndex === -1) {
     throw new ApiError('user not found', 404)
