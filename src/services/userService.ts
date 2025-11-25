@@ -1,64 +1,42 @@
 import { ApiError } from "../utils/apiError"
-import fs from 'fs'
-import path from 'path'
 import { User } from "../types/user"
+import { db } from "../config/db"
 
-const users = [
-  { id: 1, name: 'budi' },
-  { id: 2, name: 'joko' },
-  { id: 3, name: 'siti' }
-]
-
-const filePath = path.join(__dirname, '../../db.json')
-const rawData = fs.readFileSync(filePath).toString()
-
-export const getUsersServices = () => {
-  return JSON.parse(rawData).users
+export const getUsersServices = async () => {
+  const query = 'select * from users'
+  const { rows } = await db.query<User>(query)
+  return rows
 }
 
-export const getUserByIdServices = (id: number) => {
-  const checkItem = users.find((user) => user.id === id)
+export const getUserByIdServices = async (id: number) => {
+  const query = `select * from users where id = ${id}`
+  const { rows } = await db.query<User>(query)
 
-  if (!checkItem) {
+  if (!rows.length) {
     throw new ApiError('user not found', 404)
   }
 
-  return checkItem
+  return rows[0]
 }
 
-export const createUserService = (body: { name: string }) => {
-  const result = JSON.parse(rawData)
-
-  result.users.push({
-    id: result.users.length + 1,
-    name: body.name
-  })
-
-  fs.writeFileSync(filePath, JSON.stringify(result))
-
+export const createUserService = async (body: { name: string }) => {
+  const query = `insert into users (name) values ($1)`
+  await db.query<User>(query, [body.name])
   return { message: 'create user success' }
 }
 
-export const updateUserService = (id: number, body: Partial<{ name: string }>) => {
-  const checkIndex = users.findIndex((user: User) => user.id === id)
-
-  if (checkIndex === -1) {
-    throw new ApiError('user not found', 404)
-  }
-
-  users[checkIndex] = { ...users[checkIndex], ...body }
-
+export const updateUserService = async (id: number, body: Partial<{ name: string }>) => {
+  const exinstingUser = await getUserByIdServices(id)
+  const updatedName = body.name ?? exinstingUser.name
+  
+  const query = `update users set name = $1 where id = $2`
+  await db.query<User>(query, [updatedName, id])
   return { message: 'update user success' }
 }
 
-export const deleteUserService = (id: number) => {
-  const checkIndex = users.findIndex((user) => user.id === id)
-
-  if (checkIndex === -1) {
-    throw new ApiError('user not found', 404)
-  }
-
-  users.splice(checkIndex, 1)
-
+export const deleteUserService = async (id: number) => {
+  await getUserByIdServices(id)
+  const query = `delete from users where id = $1`
+  await db.query<User>(query, [id])
   return { message: 'delete user success' }
 }
