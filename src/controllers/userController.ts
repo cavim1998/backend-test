@@ -1,8 +1,22 @@
 import { Request, Response } from "express";
-import { createUserService, deleteUserService, getUserByIdServices, getUsersServices, updateUserService } from "../services/userService";
+import {
+  createUserService,
+   deleteUserService,
+   getUserByIdServices,
+   GetUsersQuery,
+   getUsersServices,
+   updateUserService
+} from "../services/userService";
 
 export const getUsersController = async (req: Request, res: Response) => {
-  const result = await getUsersServices()
+  const query: GetUsersQuery = {
+    page: parseInt(req.query.page as string) || 1,
+    take: parseInt(req.query.take as string) || 3,
+    sortBy: req.query.sortBy as string || 'createdAt',
+    sortOrder: req.query.sortOrder as string || 'desc',
+    search: req.query.search as string || ''
+  }
+  const result = await getUsersServices(query)
   res.status(200).send(result)
 }
 
